@@ -15,7 +15,7 @@ pub async fn ping_handler(
         .filter(Column::Token.eq(token))
         .one(&ctx.db)
         .await?
-        .ok_or_else(|| Error::string("Monitor token not found"))?;
+        .ok_or_else(|| Error::NotFound)?;
 
     let mut monitor: ActiveModel = monitor.into();
     monitor.last_ping_at = Set(Some(Utc::now().naive_utc()));
