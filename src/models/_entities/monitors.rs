@@ -15,6 +15,7 @@ pub struct Model {
     pub token: String,
     pub interval_mins: Option<i32>,
     pub user_id: i32,
+    pub last_ping_at: Option<DateTime>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
