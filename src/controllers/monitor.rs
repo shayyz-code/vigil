@@ -95,4 +95,5 @@ pub fn routes() -> Routes {
         .add("{id}", delete(remove))
         .add("{id}", put(update))
         .add("{id}", patch(update))
+        .add("/ping/{token}", get(ping_handler))
 }
