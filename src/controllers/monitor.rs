@@ -1,10 +1,29 @@
 #![allow(clippy::missing_errors_doc)]
 #![allow(clippy::unnecessary_struct_initialization)]
 #![allow(clippy::unused_async)]
+use chrono::Utc;
 use loco_rs::prelude::*;
 use serde::{Deserialize, Serialize};
 
-use crate::models::_entities::monitors::{ActiveModel, Entity, Model};
+use crate::models::_entities::monitors::{ActiveModel, Entity, Model, Column};
+
+pub async fn ping_handler(
+    State(ctx): State<AppContext>,
+    Path(token): Path<String>,
+) -> Result<Response> {
+    let monitor = Entity::find()
+        .filter(Column::Token.eq(token))
+        .one(&ctx.db)
+        .await?
+        .ok_or_else(|| Error::string("Monitor token not found"))?;
+
+    let mut monitor: ActiveModel = monitor.into();
+    monitor.last_ping_at = Set(Some(Utc::now().naive_utc()));
+
+    monitor.update(&ctx.db).await?;
+
+    format::text("ok")
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Params {
